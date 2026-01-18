@@ -7,6 +7,8 @@ import helmet from "helmet";
 import response from "./response/response.js";
 
 const app = express();
+
+//setting CORS
 app.use(cors(cors_config.cors_options_config));
 app.disable("x-powered-by");
 app.use(express.json({ limit: "2mb" }));
@@ -20,6 +22,7 @@ app.use((req, res, next) => {
   next();
 });
 
+// use helmet
 app.use(helmet());
 app.set("trust proxy", 1);
 
