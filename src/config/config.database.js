@@ -1,7 +1,6 @@
-import { channelInfo, channelError } from "../logging/logging.js";
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import mysql from "mysql2/promise";
+import { channelError, channelInfo } from "../logging/logging.js";
+
 let poolInstance = null;
 
 const getPool = () => {
@@ -41,18 +40,4 @@ const closePool = async () => {
 
 const pool = getPool();
 
-class Databases {
-  constructor() {}
-  async closed() {
-    try {
-      await closePool();
-    } catch (error) {
-      channelError.publish(error);
-    }
-    return;
-  }
-}
-
-const dbs = new Databases();
-
-export { dbs, pool };
+export { pool, closePool };

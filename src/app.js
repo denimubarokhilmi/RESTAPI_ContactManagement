@@ -1,7 +1,7 @@
 import express from "express";
 import { dbs } from "./database/intialization_dbs.js";
 import { channelInfo } from "./logging/logging.js";
-import cors_config from "./middleware/cors_config.js";
+import cors_config from "./config/cors_config.js";
 import cors from "cors";
 import helmet from "helmet";
 import response from "./response/response.js";
@@ -37,7 +37,7 @@ app.get("/", (req, res) => {
   return response.success(res, 200, { message: "ok" });
 });
 
-// handling CORS error
+// handling CORS error and global error
 app.use((err, req, res, next) => {
   if (err.message === "Not allowed by CORS") {
     return response.error(res, 403, {

@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import response from "../response/response.js";
+import response from "../../response/response.js";
 
 function authMiddleware(req, res, next) {
   const authHeader = req.headers["authorization"];
