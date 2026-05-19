@@ -17,10 +17,16 @@ const getPool = () => {
       waitForConnections: true,
       connectionLimit: 10,
     });
-    channelInfo.publish("connected to mysql");
+    channelInfo.publish({
+      msg: "Connected To Mysql",
+      request_id: "",
+    });
     return poolInstance;
   } catch (error) {
-    channelError.publish(`Failed to create MySQL pool: ${error}`);
+    channelError.publish({
+      msg: `Failed to create MySQL pool: ${error}`,
+      request_id: "",
+    });
     throw error;
   }
 };
@@ -30,11 +36,17 @@ const closePool = async () => {
     if (poolInstance) {
       await poolInstance.end();
       poolInstance = null;
-      channelInfo.publish("MySQL closed");
+      channelInfo.publish({
+        msg: "Mysql Closed",
+        request_id: "",
+      });
       return;
     }
   } catch (error) {
-    throw error;
+    channelError.publish({
+      msg: error,
+      request_id: "",
+    });
   }
 };
 

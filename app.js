@@ -1,13 +1,16 @@
 import express from "express";
-import { dbs } from "./database/intialization_dbs.js";
-import { channelInfo } from "./logging/logging.js";
-import cors_config from "./config/cors_config.js";
+import { dbs } from "./src/database/intialization.js";
+import { channelInfo } from "./src/logging/logging.js";
+import cors_config from "./src/config/cors_config.js";
 import cors from "cors";
 import helmet from "helmet";
-import response from "./response/response.js";
+import response from "./src/response/response.js";
+import router from "./src/routes/router.js";
+import helper from "./src/helper/helper.js";
+import { createServer } from "node:http";
 
 const app = express();
-
+const server = createServer(app);
 //setting CORS
 app.use(cors(cors_config.cors_options_config));
 app.disable("x-powered-by");
@@ -26,35 +29,54 @@ app.use((req, res, next) => {
 app.use(helmet());
 app.set("trust proxy", 1);
 
+// handle image
 app.use(
   "/files",
   express.static("uploads", {
     maxAge: "30d",
     etag: true,
-  }),
+  })
 );
 
-// config router
-
-app.get("/", (req, res) => {
-  return response.success(res, 200, { message: "ok" });
+// for generate request_id
+app.use((req, res, next) => {
+  const request_id = helper.generateRandomId(10);
+  req.request_id = request_id;
+  next();
 });
 
+// config router
+app.use(router);
+
 // handling CORS error and global error
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   if (err.message === "Not allowed by CORS") {
-    return response.error(res, 403, {
-      message: "Access denied by server CORS policy.",
-    });
+    return response.error(
+      res,
+      403,
+      {
+        message: "Access denied by server CORS policy.",
+      },
+      req.request_id
+    );
   } else {
-    return response.error(res, err.status || 500, {
-      message: err.message || "Internal server error",
-    });
+    return response.error(
+      res,
+      err.status || 500,
+      {
+        message: err.message || "Internal server error",
+      },
+      req.request_id
+    );
   }
 });
 
-app.listen(process.env.PORT, () => {
-  channelInfo.publish(`server running on the port ${process.env.PORT}`);
+server.listen(process.env.PORT, () => {
+  channelInfo.publish({
+    msg: `server running on the port ${process.env.PORT}`,
+    request_id: "",
+  });
+  console.log(`server running on the port ${process.env.PORT}`);
 });
 
 process.on("SIGINT", async () => {

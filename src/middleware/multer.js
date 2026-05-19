@@ -2,7 +2,7 @@ import multer from "multer";
 import path from "path";
 
 const is_unique = () => {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
     resolve(unique);
   });

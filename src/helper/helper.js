@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import { channelError } from "../logging/logging.js";
 
-const hashed_password = async (password) => {
+const hashedPassword = async (password) => {
   try {
     return await bcrypt.hash(password, 10);
   } catch (error) {
@@ -12,7 +12,7 @@ const hashed_password = async (password) => {
   }
 };
 
-const compare_password = async (str_password, hashed_password) => {
+const comparePassword = async (str_password, hashed_password) => {
   try {
     await bcrypt.compare(str_password, hashed_password);
   } catch (error) {
@@ -21,7 +21,7 @@ const compare_password = async (str_password, hashed_password) => {
   }
 };
 
-const generate_token = async (payload) => {
+const generateJWTToken = async (payload) => {
   try {
     const token = jwt.sign(payload, process.env.JWT_SECRET, {
       expiresIn: "3h",
@@ -33,11 +33,11 @@ const generate_token = async (payload) => {
   }
 };
 
-const generate_id = (panjang = 8) => {
-  return crypto.randomBytes(panjang).toString("hex");
+const generateRandomId = (length = 10) => {
+  return crypto.randomBytes(length).toString("hex");
 };
 
-const format_currency = (angka) => {
+const formatCurrency = (angka) => {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
@@ -45,16 +45,16 @@ const format_currency = (angka) => {
   }).format(angka);
 };
 
-const format_date = (tanggal) => {
+const formateDate = (tanggal) => {
   const opsi = { year: "numeric", month: "long", day: "numeric" };
   return new Date(tanggal).toLocaleDateString("id-ID", opsi);
 };
 
 export default {
-  hashed_password,
-  compare_password,
-  generate_token,
-  generate_id,
-  format_currency,
-  format_date,
+  hashedPassword,
+  comparePassword,
+  generateJWTToken,
+  generateRandomId,
+  formatCurrency,
+  formateDate,
 };
